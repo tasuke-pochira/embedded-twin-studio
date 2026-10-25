@@ -193,6 +193,14 @@ pub struct SnapshotDiff {
 }
 
 fn metric(name: &str, base: f64, head: f64, unit: &str, lower_is_better: bool, tolerance: f64) -> MetricDelta {
+    metric_fmt(name, base, head, unit, lower_is_better, tolerance, 3)
+}
+
+fn count(name: &str, base: f64, head: f64, unit: &str) -> MetricDelta {
+    metric_fmt(name, base, head, unit, true, 0.0, 0)
+}
+
+fn metric_fmt(name: &str, base: f64, head: f64, unit: &str, lower_is_better: bool, tolerance: f64, decimals: usize) -> MetricDelta {
     let delta = head - base;
     let rel = if base.abs() > 1e-12 {
         delta / base.abs()
@@ -208,12 +216,13 @@ fn metric(name: &str, base: f64, head: f64, unit: &str, lower_is_better: bool, t
     } else {
         "worse"
     };
-    let pct = if base.abs() > 1e-12 { format!(" ({:+.1}%)", rel * 100.0) } else { String::new() };
+    let pct = if base.abs() > 1e-12 && delta.abs() > 1e-12 { format!(" ({:+.1}%)", rel * 100.0) } else { String::new() };
+    let unit = if unit.is_empty() { String::new() } else { format!(" {unit}") };
     MetricDelta {
         metric: name.into(),
-        base: format!("{base:.3} {unit}"),
-        head: format!("{head:.3} {unit}"),
-        delta: format!("{delta:+.3} {unit}{pct}"),
+        base: format!("{base:.decimals$}{unit}"),
+        head: format!("{head:.decimals$}{unit}"),
+        delta: format!("{delta:+.decimals$}{unit}{pct}"),
         verdict,
     }
 }
@@ -232,12 +241,12 @@ pub fn diff(base: &TwinSnapshot, head: &TwinSnapshot) -> SnapshotDiff {
         ),
         metric("CPU active time", base.power.cpu_active_pct, head.power.cpu_active_pct, "%", true, 0.05),
         metric("Junction temperature", base.junction_c, head.junction_c, "°C", true, 0.02),
-        metric("Flash usage", base.flash_bytes as f64, head.flash_bytes as f64, "B", true, 0.0),
-        metric("Static RAM", base.ram_bytes as f64, head.ram_bytes as f64, "B", true, 0.0),
-        metric("Resets", base.resets.len() as f64, head.resets.len() as f64, "", true, 0.0),
+        count("Flash usage", base.flash_bytes as f64, head.flash_bytes as f64, "B"),
+        count("Static RAM", base.ram_bytes as f64, head.ram_bytes as f64, "B"),
+        count("Resets", base.resets.len() as f64, head.resets.len() as f64, ""),
     ];
     let errors = |s: &TwinSnapshot| s.diagnostics.iter().filter(|d| d.severity == "error").count() as f64;
-    metrics.push(metric("Error diagnostics", errors(base), errors(head), "", true, 0.0));
+    metrics.push(count("Error diagnostics", errors(base), errors(head), ""));
     if let (Some(b), Some(h)) = (base.power.battery_hours, head.power.battery_hours) {
         metrics.push(metric("Battery life", b, h, "h", false, 0.02));
     }
