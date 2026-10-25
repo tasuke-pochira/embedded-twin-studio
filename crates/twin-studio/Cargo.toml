@@ -3,7 +3,7 @@ name = "twin-studio"
 description = "Embedded Digital Twin Studio server and CLI"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]

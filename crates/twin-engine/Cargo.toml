@@ -3,7 +3,7 @@ name = "twin-engine"
 description = "Digital-twin engine: environment, power and thermal models, fault injection, scenarios, snapshots"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]

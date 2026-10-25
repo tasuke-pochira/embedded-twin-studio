@@ -3,7 +3,7 @@ name = "twin-core"
 description = "Cycle-approximate STM32F407 (Cortex-M4) emulation: CPU, SoC peripherals and board devices"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]

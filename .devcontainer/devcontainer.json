@@ -1,0 +1,19 @@
+{
+  "name": "Embedded Digital Twin Studio",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "20" }
+  },
+  "postCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi qemu-system-arm gdb-multiarch && make setup",
+  "forwardPorts": [8080, 3333, 5173],
+  "portsAttributes": {
+    "8080": { "label": "Studio" },
+    "3333": { "label": "GDB remote" },
+    "5173": { "label": "Vite dev server" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["rust-lang.rust-analyzer", "dbaeumer.vscode-eslint", "marus25.cortex-debug", "tamasfe.even-better-toml"]
+    }
+  }
+}

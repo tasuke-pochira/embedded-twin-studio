@@ -1,0 +1,75 @@
+# Per-PR digital-twin snapshot: runs the base and head firmware on the same
+# twin (head's model), diffs power/thermal/memory/diagnostics/registers and
+# posts the result as a sticky PR comment with reports as artefacts.
+name: twin-snapshot
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  # Firmware image to profile, relative to the repository root.
+  TWIN_SNAPSHOT_FIRMWARE: firmware/build/demo.elf
+  TWIN_SNAPSHOT_MS: "5000"
+  TWIN_SNAPSHOT_SEED: "1"
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: head
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: head
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Build firmware (base and head) and the head twin
+        run: |
+          make -C head/firmware
+          make -C base/firmware || echo "base firmware failed to build"
+          cargo build --release --locked -p twin-studio --manifest-path head/Cargo.toml
+      - name: Run both firmware images on the twin
+        run: |
+          TWIN=head/target/release/twin-studio
+          mkdir -p out
+          $TWIN run --firmware "head/$TWIN_SNAPSHOT_FIRMWARE" --duration-ms "$TWIN_SNAPSHOT_MS" --seed "$TWIN_SNAPSHOT_SEED" --out out/head
+          if [ -f "base/$TWIN_SNAPSHOT_FIRMWARE" ]; then
+            $TWIN run --firmware "base/$TWIN_SNAPSHOT_FIRMWARE" --duration-ms "$TWIN_SNAPSHOT_MS" --seed "$TWIN_SNAPSHOT_SEED" --out out/base
+          else
+            cp -r out/head out/base
+          fi
+          $TWIN diff out/base/snapshot.json out/head/snapshot.json --markdown out/diff.md
+          $TWIN scenario head/scenarios/*.toml --junit out/junit.xml --out out/scenarios | tee out/scenarios.txt
+      - name: Job summary
+        if: always()
+        run: |
+          cat out/diff.md >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '### Scenarios'; echo '```'; cat out/scenarios.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twin-snapshot
+          path: out/
+      - name: Sticky PR comment
+        if: always() && github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require("fs");
+            const marker = "<!-- twin-snapshot -->";
+            let body = `${marker}\n${fs.readFileSync("out/diff.md", "utf8")}`;
+            body += "\n<details><summary>Scenarios</summary>\n\n```\n" + fs.readFileSync("out/scenarios.txt", "utf8") + "```\n</details>\n";
+            body += `\nReports (power HTML/CSV, board SVG, snapshots): [workflow artefacts](${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}).`;
+            const { data: comments } = await github.rest.issues.listComments({ ...context.repo, issue_number: context.issue.number, per_page: 100 });
+            const mine = comments.find((c) => c.body && c.body.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ ...context.repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body });

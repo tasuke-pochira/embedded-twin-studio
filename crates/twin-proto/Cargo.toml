@@ -3,7 +3,7 @@ name = "twin-proto"
 description = "TWF1 binary wire format for twin telemetry"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]
