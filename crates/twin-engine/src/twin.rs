@@ -19,11 +19,20 @@ pub const PS_PER_MS: u64 = 1_000_000_000;
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Stimulus {
-    Button { id: String, pressed: bool },
+    Button {
+        id: String,
+        pressed: bool,
+    },
     /// Press and release after `ms`.
-    Press { id: String, ms: f64 },
+    Press {
+        id: String,
+        ms: f64,
+    },
     /// Potentiometer wiper position 0..1 (fraction of VDD).
-    Pot { id: String, position: f64 },
+    Pot {
+        id: String,
+        position: f64,
+    },
     UartSend {
         #[serde(default)]
         console: Option<String>,
@@ -91,7 +100,7 @@ impl Twin {
             firmware_name: None,
             firmware_hash: None,
             last_power: PowerSample::default(),
-            rng: Rng::new(opts.seed ^ 0x5EED_0F_E11F),
+            rng: Rng::new(opts.seed ^ 0x005E_ED0F_E11F),
             opts,
             stimuli: Vec::new(),
         };

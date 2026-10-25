@@ -2,11 +2,11 @@
 //! they have a duration, reverted automatically.
 
 use serde::{Deserialize, Serialize};
+use twin_core::Machine;
 use twin_core::devices::DeviceFault;
 use twin_core::periph::rcc::ResetCause;
 use twin_core::rng::Rng;
 use twin_core::soc::{LineFault, SRAM_BASE};
-use twin_core::Machine;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 #[serde(tag = "target", rename_all = "snake_case")]
@@ -185,7 +185,11 @@ impl FaultInjector {
                 None => format!("USART{usart} not modelled"),
             },
             FaultSpec::Device { device, fault } => {
-                if m.soc.set_device_fault(device, *fault) { "device fault set".into() } else { format!("unknown device {device}") }
+                if m.soc.set_device_fault(device, *fault) {
+                    "device fault set".into()
+                } else {
+                    format!("unknown device {device}")
+                }
             }
             FaultSpec::SensorStuck { device, key, value } => {
                 self.stuck.retain(|(d, k, _)| !(d == device && k == key));
@@ -271,7 +275,12 @@ fn bitflip(m: &mut Machine, rng: &mut Rng, target: &BitFlipTarget) -> Result<Str
     match *target {
         BitFlipTarget::Address { addr, bit } => {
             let (old, new) = m.flip_bit(addr, bit)?;
-            let sym = m.image.as_ref().and_then(|i| i.symbols.iter().find(|s| !s.is_func && addr >= s.addr && addr < s.addr + s.size.max(1)).map(|s| format!(" ({}+{})", s.name, addr - s.addr)));
+            let sym = m.image.as_ref().and_then(|i| {
+                i.symbols
+                    .iter()
+                    .find(|s| !s.is_func && addr >= s.addr && addr < s.addr + s.size.max(1))
+                    .map(|s| format!(" ({}+{})", s.name, addr - s.addr))
+            });
             Ok(format!("0x{addr:08x}{}: 0x{old:08x} → 0x{new:08x}", sym.unwrap_or_default()))
         }
         BitFlipTarget::Symbol { ref name, offset, bit } => {
@@ -288,7 +297,8 @@ fn bitflip(m: &mut Machine, rng: &mut Rng, target: &BitFlipTarget) -> Result<Str
                 .image
                 .as_ref()
                 .and_then(|img| {
-                    let ram: Vec<_> = img.usage.sections.iter().filter(|(n, a, _)| (n == ".data" || n == ".bss") && *a >= SRAM_BASE).collect();
+                    let ram: Vec<_> =
+                        img.usage.sections.iter().filter(|(n, a, _)| (n == ".data" || n == ".bss") && *a >= SRAM_BASE).collect();
                     let lo = ram.iter().map(|s| s.1).min()?;
                     let hi = ram.iter().map(|s| s.1 + s.2).max()?;
                     Some((lo, hi))

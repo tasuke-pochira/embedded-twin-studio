@@ -34,7 +34,10 @@ pub trait Bus {
 pub enum CpuState {
     Running,
     /// WFI / WFE sleep. `deep` reflects SCR.SLEEPDEEP at entry.
-    Sleeping { wfe: bool, deep: bool },
+    Sleeping {
+        wfe: bool,
+        deep: bool,
+    },
     /// Unrecoverable fault escalation (fault inside HardFault/NMI).
     Lockup,
 }

@@ -109,7 +109,11 @@ impl Soc {
 
     fn note_unmodeled(&mut self, name: &str, addr: u32) {
         *self.unmodeled_hits.entry(name.to_string()).or_default() += 1;
-        self.diag(Severity::Info, name, format!("access to unmodelled peripheral {name} (0x{addr:08x}): reads return 0, writes are ignored"));
+        self.diag(
+            Severity::Info,
+            name,
+            format!("access to unmodelled peripheral {name} (0x{addr:08x}): reads return 0, writes are ignored"),
+        );
     }
 
     pub(super) fn mmio_write(&mut self, addr: u32, size: MemSize, value: u32) -> Result<(), BusError> {
@@ -194,7 +198,16 @@ impl Soc {
                 if let Some(op) = self.flash_if.write(off, v) {
                     let (sector, dur_ms) = match op {
                         FlashOp::EraseSector(s) => match flash_sector(s) {
-                            Some((_, size)) => (Some(s), if size <= 0x4000 { 400 } else if size <= 0x1_0000 { 1100 } else { 2000 }),
+                            Some((_, size)) => (
+                                Some(s),
+                                if size <= 0x4000 {
+                                    400
+                                } else if size <= 0x1_0000 {
+                                    1100
+                                } else {
+                                    2000
+                                },
+                            ),
                             None => {
                                 self.flash_if.sr |= 1 << 7;
                                 return;
@@ -328,7 +341,11 @@ impl Soc {
             self.diag(
                 Severity::Warning,
                 &format!("USART{num}"),
-                format!("USART{num} TX enabled but {} is not in AF{af} (USART{num}_TX); bytes will not reach {}", pin_name(console.tx.0, console.tx.1), console.id),
+                format!(
+                    "USART{num} TX enabled but {} is not in AF{af} (USART{num}_TX); bytes will not reach {}",
+                    pin_name(console.tx.0, console.tx.1),
+                    console.id
+                ),
             );
         }
         let pclk = if num == 1 || num == 6 { self.clocks.pclk2 } else { self.clocks.pclk1 };
@@ -338,7 +355,12 @@ impl Soc {
             self.diag(
                 Severity::Warning,
                 &format!("USART{num}"),
-                format!("USART{num} baud {baud:.0} differs {:.1}% from {} at {} baud; expect framing errors", err * 100.0, console.id, console.baud),
+                format!(
+                    "USART{num} baud {baud:.0} differs {:.1}% from {} at {} baud; expect framing errors",
+                    err * 100.0,
+                    console.id,
+                    console.baud
+                ),
             );
         }
     }
@@ -347,24 +369,38 @@ impl Soc {
         if !self.spi[num as usize - 1].master_enabled() {
             return;
         }
-        let slots: Vec<(String, [(u8, u8); 3])> = self.devices.spi.iter().filter(|s| s.spi == num).map(|s| (s.id.clone(), s.pins)).collect();
+        let slots: Vec<(String, [(u8, u8); 3])> =
+            self.devices.spi.iter().filter(|s| s.spi == num).map(|s| (s.id.clone(), s.pins)).collect();
         for (id, pins) in slots {
             for (p, sig) in pins.iter().zip([AfSignal::SpiSck(num), AfSignal::SpiMiso(num), AfSignal::SpiMosi(num)]) {
                 if !self.pin_has(*p, sig) {
-                    self.diag(Severity::Warning, &format!("SPI{num}"), format!("SPI{num} enabled but {} is not muxed to {sig:?}; {id} cannot communicate", pin_name(p.0, p.1)));
+                    self.diag(
+                        Severity::Warning,
+                        &format!("SPI{num}"),
+                        format!("SPI{num} enabled but {} is not muxed to {sig:?}; {id} cannot communicate", pin_name(p.0, p.1)),
+                    );
                 }
             }
         }
     }
 
     fn check_i2c_pins(&mut self, num: u8) {
-        let slots: Vec<(String, [(u8, u8); 2])> = self.devices.i2c.iter().filter(|s| s.i2c == num).map(|s| (s.id.clone(), s.pins)).collect();
+        let slots: Vec<(String, [(u8, u8); 2])> =
+            self.devices.i2c.iter().filter(|s| s.i2c == num).map(|s| (s.id.clone(), s.pins)).collect();
         for (id, pins) in slots {
             for (p, sig) in pins.iter().zip([AfSignal::I2cScl(num), AfSignal::I2cSda(num)]) {
                 if !self.pin_has(*p, sig) {
-                    self.diag(Severity::Warning, &format!("I2C{num}"), format!("I2C{num} enabled but {} is not muxed to {sig:?}; {id} will NACK", pin_name(p.0, p.1)));
+                    self.diag(
+                        Severity::Warning,
+                        &format!("I2C{num}"),
+                        format!("I2C{num} enabled but {} is not muxed to {sig:?}; {id} will NACK", pin_name(p.0, p.1)),
+                    );
                 } else if !self.gpio[p.0 as usize].open_drain(p.1) {
-                    self.diag(Severity::Warning, &format!("I2C{num}"), format!("{} carries I2C{num} but is push-pull; I2C lines must be open-drain", pin_name(p.0, p.1)));
+                    self.diag(
+                        Severity::Warning,
+                        &format!("I2C{num}"),
+                        format!("{} carries I2C{num} but is push-pull; I2C lines must be open-drain", pin_name(p.0, p.1)),
+                    );
                 }
             }
         }
@@ -611,7 +647,10 @@ impl Soc {
                 let t_ps = self.time.ps_at(d.cycle);
                 let device = who.get(if sixteen { 2 * i } else { i }).cloned().flatten();
                 if sixteen {
-                    self.trace.bus(t_ps, BusEvent::SpiXfer { spi: num, mosi: (d.mosi >> 8) as u8, miso: (d.miso >> 8) as u8, device: device.clone() });
+                    self.trace.bus(
+                        t_ps,
+                        BusEvent::SpiXfer { spi: num, mosi: (d.mosi >> 8) as u8, miso: (d.miso >> 8) as u8, device: device.clone() },
+                    );
                 }
                 self.trace.bus(t_ps, BusEvent::SpiXfer { spi: num, mosi: d.mosi as u8, miso: d.miso as u8, device });
                 // Logic-analyser view of SCK / MOSI / MISO for the board's SPI pins.
@@ -694,7 +733,11 @@ impl Soc {
             }
             for ch in wrong_mode {
                 let (port, pin) = ADC_PINS[ch as usize];
-                self.diag(Severity::Warning, "ADC1", format!("ADC1_IN{ch} sampled but {} is not in analog mode (MODER=11)", pin_name(port, pin)));
+                self.diag(
+                    Severity::Warning,
+                    "ADC1",
+                    format!("ADC1_IN{ch} sampled but {} is not in analog mode (MODER=11)", pin_name(port, pin)),
+                );
             }
             if (16..=17).any(|c| self.adc.seq_channel(0) == c) && !temp_en {
                 self.diag(Severity::Warning, "ADC1", "internal channel sampled with ADC_CCR.TSVREFE clear; reads 0");
@@ -797,7 +840,11 @@ impl Soc {
             out ^= 1 << self.rng.below(8);
         }
         if framing {
-            self.diag(Severity::Warning, &console.id, format!("framing error receiving from USART{num} ({baud:.0} baud vs {} expected)", console.baud));
+            self.diag(
+                Severity::Warning,
+                &console.id,
+                format!("framing error receiving from USART{num} ({baud:.0} baud vs {} expected)", console.baud),
+            );
         }
         self.trace.console_out.push((num, out));
     }
@@ -810,7 +857,11 @@ impl Soc {
             BusEvent::UartRx { usart: num, byte: done.byte.data as u8, framing_error: done.byte.framing_error, overrun: done.overrun },
         );
         if done.overrun {
-            self.diag(Severity::Warning, &format!("USART{num}"), format!("USART{num} overrun: byte received while RXNE still set (firmware too slow)"));
+            self.diag(
+                Severity::Warning,
+                &format!("USART{num}"),
+                format!("USART{num} overrun: byte received while RXNE still set (firmware too slow)"),
+            );
         }
         if done.dropped {
             self.diag(Severity::Info, &format!("USART{num}"), format!("USART{num} receiver disabled; incoming byte dropped"));
@@ -925,7 +976,11 @@ impl Soc {
         let Some(idx) = usart_index(console.usart) else { return false };
         let num = console.usart;
         if !self.pin_has(console.rx, AfSignal::UsartRx(num)) {
-            self.diag(Severity::Warning, &format!("USART{num}"), format!("{} sent data but {} is not muxed to USART{num}_RX", console.id, pin_name(console.rx.0, console.rx.1)));
+            self.diag(
+                Severity::Warning,
+                &format!("USART{num}"),
+                format!("{} sent data but {} is not muxed to USART{num}_RX", console.id, pin_name(console.rx.0, console.rx.1)),
+            );
             return true;
         }
         let pclk = if num == 1 || num == 6 { self.clocks.pclk2 } else { self.clocks.pclk1 };
@@ -990,7 +1045,12 @@ impl Soc {
     /// Names of peripherals whose RCC clock enable is set (for the power model).
     pub fn clocked_peripherals(&self) -> Vec<(String, BusId)> {
         let mut v = Vec::new();
-        let regs = [(BusId::Ahb1, self.rcc.ahb1enr), (BusId::Ahb2, self.rcc.ahb2enr), (BusId::Apb1, self.rcc.apb1enr), (BusId::Apb2, self.rcc.apb2enr)];
+        let regs = [
+            (BusId::Ahb1, self.rcc.ahb1enr),
+            (BusId::Ahb2, self.rcc.ahb2enr),
+            (BusId::Apb1, self.rcc.apb1enr),
+            (BusId::Apb2, self.rcc.apb2enr),
+        ];
         for (bus, reg) in regs {
             for bit in 0..32 {
                 if reg & (1 << bit) != 0 {

@@ -56,10 +56,7 @@ impl Reader<'_> {
         self.0.get(off..off + 2).map(|b| u16::from_le_bytes([b[0], b[1]])).ok_or_else(|| LoadError("truncated ELF".into()))
     }
     fn u32(&self, off: usize) -> Result<u32, LoadError> {
-        self.0
-            .get(off..off + 4)
-            .map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]))
-            .ok_or_else(|| LoadError("truncated ELF".into()))
+        self.0.get(off..off + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]])).ok_or_else(|| LoadError("truncated ELF".into()))
     }
     fn bytes(&self, off: usize, len: usize) -> Result<&[u8], LoadError> {
         self.0.get(off..off + len).ok_or_else(|| LoadError("ELF segment out of bounds".into()))
@@ -233,11 +230,7 @@ impl FirmwareImage {
     /// Symbol containing `addr`, returned as (name, offset).
     pub fn symbolize(&self, addr: u32) -> Option<(&str, u32)> {
         let idx = self.symbols.partition_point(|s| s.addr <= addr);
-        self.symbols[..idx]
-            .iter()
-            .rev()
-            .find(|s| s.is_func && (addr < s.addr + s.size.max(1)))
-            .map(|s| (s.name.as_str(), addr - s.addr))
+        self.symbols[..idx].iter().rev().find(|s| s.is_func && (addr < s.addr + s.size.max(1))).map(|s| (s.name.as_str(), addr - s.addr))
     }
 
     pub fn symbol(&self, name: &str) -> Option<&Symbol> {

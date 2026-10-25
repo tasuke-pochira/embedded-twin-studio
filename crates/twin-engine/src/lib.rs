@@ -36,16 +36,24 @@ pub enum Command {
     },
     Reset,
     /// Simulated seconds per wall second; 0 = as fast as possible.
-    SetSpeed { speed: f64 },
-    Stimulus { stimulus: Stimulus },
+    SetSpeed {
+        speed: f64,
+    },
+    Stimulus {
+        stimulus: Stimulus,
+    },
     InjectFault {
         fault: FaultSpec,
         #[serde(default)]
         duration_ms: Option<f64>,
     },
     ClearFaults,
-    SetBreakpoint { addr: u32 },
-    ClearBreakpoint { addr: u32 },
+    SetBreakpoint {
+        addr: u32,
+    },
+    ClearBreakpoint {
+        addr: u32,
+    },
     WriteMemory {
         addr: u32,
         value: u32,

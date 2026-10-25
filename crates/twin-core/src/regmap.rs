@@ -263,10 +263,7 @@ pub fn peripherals() -> &'static [PeripheralDesc] {
 pub fn register_list() -> &'static [(String, String, u32)] {
     static LIST: OnceLock<Vec<(String, String, u32)>> = OnceLock::new();
     LIST.get_or_init(|| {
-        peripherals()
-            .iter()
-            .flat_map(|p| p.registers.iter().map(move |r| (p.name.clone(), r.name.clone(), r.addr)))
-            .collect()
+        peripherals().iter().flat_map(|p| p.registers.iter().map(move |r| (p.name.clone(), r.name.clone(), r.addr))).collect()
     })
 }
 

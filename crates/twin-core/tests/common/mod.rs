@@ -18,9 +18,7 @@ pub fn firmware(name: &str) -> PathBuf {
         let status = Command::new("make").arg("-C").arg(root.join("firmware")).arg("-s").status();
         match status {
             Ok(s) if s.success() => {}
-            other => panic!(
-                "building firmware failed ({other:?}); install arm-none-eabi-gcc or run `make firmware` (see docs/runbook.md)"
-            ),
+            other => panic!("building firmware failed ({other:?}); install arm-none-eabi-gcc or run `make firmware` (see docs/runbook.md)"),
         }
     });
     let p = root.join("firmware/build").join(format!("{name}.elf"));

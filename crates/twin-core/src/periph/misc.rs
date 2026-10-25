@@ -15,15 +15,7 @@ pub struct Exti {
 }
 
 /// NVIC line for each EXTI group.
-pub const EXTI_IRQS: [(u32, usize); 7] = [
-    (1 << 0, 6),
-    (1 << 1, 7),
-    (1 << 2, 8),
-    (1 << 3, 9),
-    (1 << 4, 10),
-    (0x3E0, 23),
-    (0xFC00, 40),
-];
+pub const EXTI_IRQS: [(u32, usize); 7] = [(1 << 0, 6), (1 << 1, 7), (1 << 2, 8), (1 << 3, 9), (1 << 4, 10), (0x3E0, 23), (0xFC00, 40)];
 
 impl Exti {
     pub fn read(&self, off: u32) -> u32 {
@@ -175,10 +167,8 @@ impl Crc {
         match off {
             0x00 => self.dr = crc32_mpeg2_word(self.dr, v),
             0x04 => self.idr = v & 0xFF,
-            0x08 => {
-                if v & 1 != 0 {
-                    self.dr = 0xFFFF_FFFF;
-                }
+            0x08 if v & 1 != 0 => {
+                self.dr = 0xFFFF_FFFF;
             }
             _ => {}
         }
@@ -299,10 +289,8 @@ impl FlashIf {
                     }
                 }
             }
-            0x14 => {
-                if self.optcr & 1 == 0 {
-                    self.optcr = (v & 0x0FFF_FFEC) | (self.optcr & 1);
-                }
+            0x14 if self.optcr & 1 == 0 => {
+                self.optcr = (v & 0x0FFF_FFEC) | (self.optcr & 1);
             }
             _ => {}
         }

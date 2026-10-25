@@ -170,7 +170,7 @@ impl Recorder {
                 self.console_pending.push((u, b));
             }
         }
-        let sh: Vec<u8> = trace.semihost_out.drain(..).collect();
+        let sh: Vec<u8> = std::mem::take(&mut trace.semihost_out);
         self.semihost.extend_from_slice(&sh);
         self.semihost_pending.extend(sh);
         self.itm_pending.append(itm);
@@ -191,7 +191,7 @@ impl Recorder {
             push_bounded(&mut self.edges, self.caps.edges, e);
         }
         self.dropped_events += std::mem::take(&mut trace.dropped);
-        self.diagnostics_pending.extend(trace.diagnostics.drain(..));
+        self.diagnostics_pending.append(&mut trace.diagnostics);
     }
 
     pub fn record_power(&mut self, s: PowerSample, dt_ps: u64) {

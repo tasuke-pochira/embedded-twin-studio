@@ -96,7 +96,10 @@ impl MemSize {
 pub enum Offset {
     Imm(u32),
     /// Register offset, shifted left by `shift` (0..=3).
-    Reg { rm: Reg, shift: u8 },
+    Reg {
+        rm: Reg,
+        shift: u8,
+    },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -136,51 +139,240 @@ pub enum Barrier {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Instr {
-    Dp { op: DpOp, s: SetFlags, rd: Reg, rn: Reg, op2: Operand2 },
-    Adr { rd: Reg, imm: u32, add: bool },
-    MovW { rd: Reg, imm: u16 },
-    MovT { rd: Reg, imm: u16 },
-    Mul { s: SetFlags, rd: Reg, rn: Reg, rm: Reg },
-    Mla { rd: Reg, rn: Reg, rm: Reg, ra: Reg, sub: bool },
-    LongMul { op: LongMulOp, rdlo: Reg, rdhi: Reg, rn: Reg, rm: Reg },
-    Div { signed: bool, rd: Reg, rn: Reg, rm: Reg },
+    Dp {
+        op: DpOp,
+        s: SetFlags,
+        rd: Reg,
+        rn: Reg,
+        op2: Operand2,
+    },
+    Adr {
+        rd: Reg,
+        imm: u32,
+        add: bool,
+    },
+    MovW {
+        rd: Reg,
+        imm: u16,
+    },
+    MovT {
+        rd: Reg,
+        imm: u16,
+    },
+    Mul {
+        s: SetFlags,
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+    },
+    Mla {
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+        ra: Reg,
+        sub: bool,
+    },
+    LongMul {
+        op: LongMulOp,
+        rdlo: Reg,
+        rdhi: Reg,
+        rn: Reg,
+        rm: Reg,
+    },
+    Div {
+        signed: bool,
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+    },
     /// SMULxy / SMLAxy (16x16 halfword multiplies).
-    SmulXy { rd: Reg, rn: Reg, rm: Reg, n_top: bool, m_top: bool, ra: Option<Reg> },
+    SmulXy {
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+        n_top: bool,
+        m_top: bool,
+        ra: Option<Reg>,
+    },
     /// SMULWy / SMLAWy (32x16 multiplies).
-    SmulWy { rd: Reg, rn: Reg, rm: Reg, m_top: bool, ra: Option<Reg> },
+    SmulWy {
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+        m_top: bool,
+        ra: Option<Reg>,
+    },
     /// SMMUL / SMMLA / SMMLS (most-significant-word multiplies).
-    Smmul { rd: Reg, rn: Reg, rm: Reg, ra: Option<Reg>, sub: bool, round: bool },
-    Clz { rd: Reg, rm: Reg },
-    Rbit { rd: Reg, rm: Reg },
-    Rev { rd: Reg, rm: Reg },
-    Rev16 { rd: Reg, rm: Reg },
-    Revsh { rd: Reg, rm: Reg },
-    Bfi { rd: Reg, rn: Reg, lsb: u8, width: u8 },
-    Bfc { rd: Reg, lsb: u8, width: u8 },
-    Ubfx { rd: Reg, rn: Reg, lsb: u8, width: u8 },
-    Sbfx { rd: Reg, rn: Reg, lsb: u8, width: u8 },
-    Ssat { rd: Reg, sat: u8, rn: Reg, shift: Shift, amount: u8 },
-    Usat { rd: Reg, sat: u8, rn: Reg, shift: Shift, amount: u8 },
-    Extend { kind: ExtendKind, rd: Reg, rn: Option<Reg>, rm: Reg, rot: u8 },
-    Pkh { rd: Reg, rn: Reg, rm: Reg, tb: bool, amount: u8 },
-    Qadd { rd: Reg, rm: Reg, rn: Reg, sub: bool, double: bool },
-    Mem { load: bool, size: MemSize, signed: bool, rt: Reg, rn: Reg, offset: Offset, add: bool, index: bool, wback: bool },
-    MemDual { load: bool, rt: Reg, rt2: Reg, rn: Reg, imm: u32, add: bool, index: bool, wback: bool },
+    Smmul {
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+        ra: Option<Reg>,
+        sub: bool,
+        round: bool,
+    },
+    Clz {
+        rd: Reg,
+        rm: Reg,
+    },
+    Rbit {
+        rd: Reg,
+        rm: Reg,
+    },
+    Rev {
+        rd: Reg,
+        rm: Reg,
+    },
+    Rev16 {
+        rd: Reg,
+        rm: Reg,
+    },
+    Revsh {
+        rd: Reg,
+        rm: Reg,
+    },
+    Bfi {
+        rd: Reg,
+        rn: Reg,
+        lsb: u8,
+        width: u8,
+    },
+    Bfc {
+        rd: Reg,
+        lsb: u8,
+        width: u8,
+    },
+    Ubfx {
+        rd: Reg,
+        rn: Reg,
+        lsb: u8,
+        width: u8,
+    },
+    Sbfx {
+        rd: Reg,
+        rn: Reg,
+        lsb: u8,
+        width: u8,
+    },
+    Ssat {
+        rd: Reg,
+        sat: u8,
+        rn: Reg,
+        shift: Shift,
+        amount: u8,
+    },
+    Usat {
+        rd: Reg,
+        sat: u8,
+        rn: Reg,
+        shift: Shift,
+        amount: u8,
+    },
+    Extend {
+        kind: ExtendKind,
+        rd: Reg,
+        rn: Option<Reg>,
+        rm: Reg,
+        rot: u8,
+    },
+    Pkh {
+        rd: Reg,
+        rn: Reg,
+        rm: Reg,
+        tb: bool,
+        amount: u8,
+    },
+    Qadd {
+        rd: Reg,
+        rm: Reg,
+        rn: Reg,
+        sub: bool,
+        double: bool,
+    },
+    Mem {
+        load: bool,
+        size: MemSize,
+        signed: bool,
+        rt: Reg,
+        rn: Reg,
+        offset: Offset,
+        add: bool,
+        index: bool,
+        wback: bool,
+    },
+    MemDual {
+        load: bool,
+        rt: Reg,
+        rt2: Reg,
+        rn: Reg,
+        imm: u32,
+        add: bool,
+        index: bool,
+        wback: bool,
+    },
     /// LDM/STM/PUSH/POP. `db` selects decrement-before addressing (STMDB/LDMDB/PUSH).
-    Multiple { load: bool, rn: Reg, list: u16, wback: bool, db: bool },
-    Ldrex { size: MemSize, rt: Reg, rn: Reg, imm: u32 },
-    Strex { size: MemSize, rd: Reg, rt: Reg, rn: Reg, imm: u32 },
+    Multiple {
+        load: bool,
+        rn: Reg,
+        list: u16,
+        wback: bool,
+        db: bool,
+    },
+    Ldrex {
+        size: MemSize,
+        rt: Reg,
+        rn: Reg,
+        imm: u32,
+    },
+    Strex {
+        size: MemSize,
+        rd: Reg,
+        rt: Reg,
+        rn: Reg,
+        imm: u32,
+    },
     Clrex,
-    B { cond: u8, imm: i32 },
-    Bl { imm: i32 },
-    Bx { rm: Reg },
-    Blx { rm: Reg },
-    Cbz { nonzero: bool, rn: Reg, imm: u32 },
-    Tb { half: bool, rn: Reg, rm: Reg },
-    It { firstcond: u8, mask: u8 },
-    Mrs { rd: Reg, sysm: u8 },
-    Msr { rn: Reg, sysm: u8, mask: u8 },
-    Cps { disable: bool, i: bool, f: bool },
+    B {
+        cond: u8,
+        imm: i32,
+    },
+    Bl {
+        imm: i32,
+    },
+    Bx {
+        rm: Reg,
+    },
+    Blx {
+        rm: Reg,
+    },
+    Cbz {
+        nonzero: bool,
+        rn: Reg,
+        imm: u32,
+    },
+    Tb {
+        half: bool,
+        rn: Reg,
+        rm: Reg,
+    },
+    It {
+        firstcond: u8,
+        mask: u8,
+    },
+    Mrs {
+        rd: Reg,
+        sysm: u8,
+    },
+    Msr {
+        rn: Reg,
+        sysm: u8,
+        mask: u8,
+    },
+    Cps {
+        disable: bool,
+        i: bool,
+        f: bool,
+    },
     Hint(Hint),
     Barrier(Barrier),
     Svc(u8),
@@ -192,14 +384,10 @@ pub enum Instr {
     Undefined(u32),
 }
 
-pub const COND_NAMES: [&str; 16] = [
-    "eq", "ne", "cs", "cc", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le", "", "",
-];
+pub const COND_NAMES: [&str; 16] = ["eq", "ne", "cs", "cc", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le", "", ""];
 
 pub fn reg_name(r: Reg) -> &'static str {
-    const NAMES: [&str; 16] = [
-        "r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "sp", "lr", "pc",
-    ];
+    const NAMES: [&str; 16] = ["r0", "r1", "r2", "r3", "r4", "r5", "r6", "r7", "r8", "r9", "r10", "r11", "r12", "sp", "lr", "pc"];
     NAMES[(r & 15) as usize]
 }
 

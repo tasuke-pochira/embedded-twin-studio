@@ -346,7 +346,7 @@ mod tests {
         rcc.write(0x00, rcc.cr | (1 << 16));
         assert!(rcc.read(0x00) & (1 << 17) != 0, "HSERDY");
         // M=8, N=336, P=2, Q=7, src=HSE
-        rcc.write(0x04, 8 | (336 << 6) | (0 << 16) | (1 << 22) | (7 << 24));
+        rcc.write(0x04, 8 | (336 << 6) | (1 << 22) | (7 << 24)); // PLLP=/2 is encoded as 0
         rcc.write(0x00, rcc.cr | (1 << 24));
         // AHB /1, APB1 /4, APB2 /2, SW=PLL
         rcc.write(0x08, 2 | (0b101 << 10) | (0b100 << 13));

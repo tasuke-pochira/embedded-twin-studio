@@ -111,15 +111,7 @@ impl TwinSnapshot {
             }
             registers.insert(p.name.clone(), regs);
         }
-        let exceptions = m
-            .soc
-            .scs
-            .entry_count
-            .iter()
-            .enumerate()
-            .filter(|(_, c)| **c > 0)
-            .map(|(e, c)| (exception_name(e), *c))
-            .collect();
+        let exceptions = m.soc.scs.entry_count.iter().enumerate().filter(|(_, c)| **c > 0).map(|(e, c)| (exception_name(e), *c)).collect();
         let leds = m.soc.devices.leds.clone().iter().map(|l| (l.id.clone(), (m.soc.led_duty(l) * 1000.0).round() / 1000.0)).collect();
         let diagnostics = m
             .soc
@@ -202,7 +194,13 @@ pub struct SnapshotDiff {
 
 fn metric(name: &str, base: f64, head: f64, unit: &str, lower_is_better: bool, tolerance: f64) -> MetricDelta {
     let delta = head - base;
-    let rel = if base.abs() > 1e-12 { delta / base.abs() } else if delta.abs() > 1e-12 { 1.0 } else { 0.0 };
+    let rel = if base.abs() > 1e-12 {
+        delta / base.abs()
+    } else if delta.abs() > 1e-12 {
+        1.0
+    } else {
+        0.0
+    };
     let verdict = if rel.abs() <= tolerance {
         "neutral"
     } else if (delta < 0.0) == lower_is_better {
@@ -248,7 +246,10 @@ pub fn diff(base: &TwinSnapshot, head: &TwinSnapshot) -> SnapshotDiff {
         for (r, v) in regs {
             let old = base.registers.get(p).and_then(|m| m.get(r)).copied().unwrap_or(0);
             // Free-running counters change every run; they are noise in a diff.
-            let volatile = matches!(r.as_str(), "CNT" | "VAL" | "DR" | "SR" | "SR1" | "SR2" | "IDR" | "ICSR" | "ISPR0" | "ISPR1" | "ISPR2" | "IABR0" | "IABR1" | "IABR2");
+            let volatile = matches!(
+                r.as_str(),
+                "CNT" | "VAL" | "DR" | "SR" | "SR1" | "SR2" | "IDR" | "ICSR" | "ISPR0" | "ISPR1" | "ISPR2" | "IABR0" | "IABR1" | "IABR2"
+            );
             if *v != old && !volatile {
                 register_changes.push((p.clone(), r.clone(), old, *v));
             }
@@ -306,7 +307,11 @@ impl SnapshotDiff {
         }
         s.push_str(&format!(
             "\n{}\n",
-            if self.regressions == 0 { "✅ No regressions beyond tolerance.".to_string() } else { format!("⚠️ {} metric(s) regressed.", self.regressions) }
+            if self.regressions == 0 {
+                "✅ No regressions beyond tolerance.".to_string()
+            } else {
+                format!("⚠️ {} metric(s) regressed.", self.regressions)
+            }
         ));
         s
     }

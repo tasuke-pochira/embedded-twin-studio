@@ -46,7 +46,7 @@ pub fn decode16(hw: u16) -> Instr {
             let rd = bits(h, 2, 0);
             let rm = bits(h, 5, 3);
             match bits(h, 13, 11) {
-                0b000 | 0b001 | 0b010 => {
+                0b000..=0b010 => {
                     let imm5 = bits(h, 10, 6);
                     let ty = bits(h, 12, 11);
                     if ty == 0 && imm5 == 0 {
@@ -356,19 +356,55 @@ fn decode_dp_shifted(h1: u32, h2: u32, word: u32) -> Instr {
     let op2 = Operand2::Reg { rm: rm as Reg, shift, amount: amount as u8 };
     let test = rd == 15 && s == SetFlags::Yes;
     match op {
-        0b0000 => if test { dp(DpOp::Tst, s, 0, rn, op2) } else { dp(DpOp::And, s, rd, rn, op2) },
+        0b0000 => {
+            if test {
+                dp(DpOp::Tst, s, 0, rn, op2)
+            } else {
+                dp(DpOp::And, s, rd, rn, op2)
+            }
+        }
         0b0001 => dp(DpOp::Bic, s, rd, rn, op2),
-        0b0010 => if rn == 15 { dp(DpOp::Mov, s, rd, 0, op2) } else { dp(DpOp::Orr, s, rd, rn, op2) },
-        0b0011 => if rn == 15 { dp(DpOp::Mvn, s, rd, 0, op2) } else { dp(DpOp::Orn, s, rd, rn, op2) },
-        0b0100 => if test { dp(DpOp::Teq, s, 0, rn, op2) } else { dp(DpOp::Eor, s, rd, rn, op2) },
+        0b0010 => {
+            if rn == 15 {
+                dp(DpOp::Mov, s, rd, 0, op2)
+            } else {
+                dp(DpOp::Orr, s, rd, rn, op2)
+            }
+        }
+        0b0011 => {
+            if rn == 15 {
+                dp(DpOp::Mvn, s, rd, 0, op2)
+            } else {
+                dp(DpOp::Orn, s, rd, rn, op2)
+            }
+        }
+        0b0100 => {
+            if test {
+                dp(DpOp::Teq, s, 0, rn, op2)
+            } else {
+                dp(DpOp::Eor, s, rd, rn, op2)
+            }
+        }
         0b0110 => {
             let tb = bit(h2, 5);
             Instr::Pkh { rd: rd as Reg, rn: rn as Reg, rm: rm as Reg, tb, amount: if tb && imm5 == 0 { 32 } else { imm5 as u8 } }
         }
-        0b1000 => if test { dp(DpOp::Cmn, s, 0, rn, op2) } else { dp(DpOp::Add, s, rd, rn, op2) },
+        0b1000 => {
+            if test {
+                dp(DpOp::Cmn, s, 0, rn, op2)
+            } else {
+                dp(DpOp::Add, s, rd, rn, op2)
+            }
+        }
         0b1010 => dp(DpOp::Adc, s, rd, rn, op2),
         0b1011 => dp(DpOp::Sbc, s, rd, rn, op2),
-        0b1101 => if test { dp(DpOp::Cmp, s, 0, rn, op2) } else { dp(DpOp::Sub, s, rd, rn, op2) },
+        0b1101 => {
+            if test {
+                dp(DpOp::Cmp, s, 0, rn, op2)
+            } else {
+                dp(DpOp::Sub, s, rd, rn, op2)
+            }
+        }
         0b1110 => dp(DpOp::Rsb, s, rd, rn, op2),
         _ => Instr::Undefined(word),
     }
@@ -385,15 +421,51 @@ fn decode_dp_modified_imm(h1: u32, h2: u32, word: u32) -> Instr {
     let arith = Operand2::Imm { value, carry: None };
     let test = rd == 15 && s == SetFlags::Yes;
     match op {
-        0b0000 => if test { dp(DpOp::Tst, s, 0, rn, logical) } else { dp(DpOp::And, s, rd, rn, logical) },
+        0b0000 => {
+            if test {
+                dp(DpOp::Tst, s, 0, rn, logical)
+            } else {
+                dp(DpOp::And, s, rd, rn, logical)
+            }
+        }
         0b0001 => dp(DpOp::Bic, s, rd, rn, logical),
-        0b0010 => if rn == 15 { dp(DpOp::Mov, s, rd, 0, logical) } else { dp(DpOp::Orr, s, rd, rn, logical) },
-        0b0011 => if rn == 15 { dp(DpOp::Mvn, s, rd, 0, logical) } else { dp(DpOp::Orn, s, rd, rn, logical) },
-        0b0100 => if test { dp(DpOp::Teq, s, 0, rn, logical) } else { dp(DpOp::Eor, s, rd, rn, logical) },
-        0b1000 => if test { dp(DpOp::Cmn, s, 0, rn, arith) } else { dp(DpOp::Add, s, rd, rn, arith) },
+        0b0010 => {
+            if rn == 15 {
+                dp(DpOp::Mov, s, rd, 0, logical)
+            } else {
+                dp(DpOp::Orr, s, rd, rn, logical)
+            }
+        }
+        0b0011 => {
+            if rn == 15 {
+                dp(DpOp::Mvn, s, rd, 0, logical)
+            } else {
+                dp(DpOp::Orn, s, rd, rn, logical)
+            }
+        }
+        0b0100 => {
+            if test {
+                dp(DpOp::Teq, s, 0, rn, logical)
+            } else {
+                dp(DpOp::Eor, s, rd, rn, logical)
+            }
+        }
+        0b1000 => {
+            if test {
+                dp(DpOp::Cmn, s, 0, rn, arith)
+            } else {
+                dp(DpOp::Add, s, rd, rn, arith)
+            }
+        }
         0b1010 => dp(DpOp::Adc, s, rd, rn, arith),
         0b1011 => dp(DpOp::Sbc, s, rd, rn, arith),
-        0b1101 => if test { dp(DpOp::Cmp, s, 0, rn, arith) } else { dp(DpOp::Sub, s, rd, rn, arith) },
+        0b1101 => {
+            if test {
+                dp(DpOp::Cmp, s, 0, rn, arith)
+            } else {
+                dp(DpOp::Sub, s, rd, rn, arith)
+            }
+        }
         0b1110 => dp(DpOp::Rsb, s, rd, rn, arith),
         _ => Instr::Undefined(word),
     }
@@ -678,7 +750,7 @@ mod tests {
     #[test]
     fn decode_32bit_golden() {
         assert_eq!(d32(0xf000_f800), "bl 0x08000004");
-        assert_eq!(d32(0xf240_0000 | (0x1234 & 0xff) | ((0x1234 >> 8 & 7) << 12) | ((0x1234 >> 11 & 1) << 26) | ((0x1234 >> 12) << 16)), "movw r0, #4660\t; 0x1234");
+        assert_eq!(d32(0xf241_2034), "movw r0, #4660\t; 0x1234");
         assert_eq!(d32(0xe92d_4ff0), "push {r4, r5, r6, r7, r8, r9, r10, r11, lr}");
         assert_eq!(d32(0xe8bd_8ff0), "pop {r4, r5, r6, r7, r8, r9, r10, r11, pc}");
         assert_eq!(d32(0xfbb0_f0f1), "udiv r0, r0, r1");

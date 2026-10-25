@@ -82,7 +82,11 @@ impl Lis3dsh {
         match a {
             0x0C => (self.temp_c - 25.0).round().clamp(-128.0, 127.0) as i8 as u8,
             0x27 => {
-                if self.odr_hz() > 0.0 { 0x0F } else { 0 }
+                if self.odr_hz() > 0.0 {
+                    0x0F
+                } else {
+                    0
+                }
             }
             0x28..=0x2D => {
                 let axis = ((a - 0x28) / 2) as usize;
@@ -196,7 +200,13 @@ impl Tmp102 {
         self.regs[0] = (counts << 4) as u16;
         // Comparator-mode alert flag (AL, active low by default).
         let t = self.regs[0] as i16;
-        let al = if t >= self.regs[3] as i16 { 0 } else if t < self.regs[2] as i16 { 1 } else { (self.regs[1] >> 5) & 1 };
+        let al = if t >= self.regs[3] as i16 {
+            0
+        } else if t < self.regs[2] as i16 {
+            1
+        } else {
+            (self.regs[1] >> 5) & 1
+        };
         self.regs[1] = (self.regs[1] & !0x0020) | (al << 5);
     }
 }
@@ -231,7 +241,7 @@ impl I2cDevice for Tmp102 {
             self.convert();
         }
         let v = self.regs[self.pointer as usize];
-        let b = if self.read_index % 2 == 0 { (v >> 8) as u8 } else { v as u8 };
+        let b = if self.read_index.is_multiple_of(2) { (v >> 8) as u8 } else { v as u8 };
         self.read_index = self.read_index.wrapping_add(1);
         b
     }

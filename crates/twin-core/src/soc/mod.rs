@@ -256,9 +256,7 @@ impl Soc {
             0x08 if addr < 0x0810_0000 => Some((&self.flash, (addr - 0x0800_0000) as usize)),
             0x20 if addr < SRAM_BASE + SRAM_SIZE as u32 => Some((&self.sram, (addr - SRAM_BASE) as usize)),
             0x10 if addr < CCM_BASE + CCM_SIZE as u32 => Some((&self.ccm, (addr - CCM_BASE) as usize)),
-            0x1F if addr >= SYSMEM_BASE && addr < SYSMEM_BASE + SYSMEM_SIZE as u32 => {
-                Some((&self.sysmem, (addr - SYSMEM_BASE) as usize))
-            }
+            0x1F if addr >= SYSMEM_BASE && addr < SYSMEM_BASE + SYSMEM_SIZE as u32 => Some((&self.sysmem, (addr - SYSMEM_BASE) as usize)),
             0x40 if (BKPSRAM_BASE..BKPSRAM_BASE + BKPSRAM_SIZE as u32).contains(&addr) => {
                 Some((&self.bkpsram, (addr - BKPSRAM_BASE) as usize))
             }

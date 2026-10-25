@@ -56,7 +56,9 @@ fn esc(s: &str) -> String {
 /// Stacked-area SVG of the power domains over time.
 fn power_chart_svg(samples: &[PowerBin], w: f64, h: f64) -> String {
     if samples.len() < 2 {
-        return format!("<svg viewBox=\"0 0 {w} {h}\" role=\"img\"><text x=\"16\" y=\"32\" class=\"muted\">Not enough samples</text></svg>");
+        return format!(
+            "<svg viewBox=\"0 0 {w} {h}\" role=\"img\"><text x=\"16\" y=\"32\" class=\"muted\">Not enough samples</text></svg>"
+        );
     }
     let (pl, pr, pt, pb) = (56.0, 12.0, 12.0, 32.0);
     let t0 = samples[0].t_ps as f64;
@@ -64,7 +66,8 @@ fn power_chart_svg(samples: &[PowerBin], w: f64, h: f64) -> String {
     let max = samples.iter().map(|b| b.total_ma as f64).fold(0.0, f64::max).max(1e-3) * 1.1;
     let x = |t: u64| pl + (t as f64 - t0) / (t1 - t0).max(1.0) * (w - pl - pr);
     let y = |ma: f64| pt + (1.0 - ma / max) * (h - pt - pb);
-    let layers: [(&str, fn(&PowerBin) -> f32); 5] = [
+    type Layer = (&'static str, fn(&PowerBin) -> f32);
+    let layers: [Layer; 5] = [
         ("core", |b| b.core_ma),
         ("peripherals", |b| b.peripherals_ma),
         ("leds", |b| b.leds_ma),
@@ -75,7 +78,13 @@ fn power_chart_svg(samples: &[PowerBin], w: f64, h: f64) -> String {
     for i in 0..=4 {
         let v = max * i as f64 / 4.0;
         let yy = y(v);
-        let _ = write!(svg, "<line x1=\"{pl}\" x2=\"{}\" y1=\"{yy:.1}\" y2=\"{yy:.1}\" class=\"grid\"/><text x=\"{}\" y=\"{:.1}\" class=\"axis\" text-anchor=\"end\">{v:.1}</text>", w - pr, pl - 6.0, yy + 4.0);
+        let _ = write!(
+            svg,
+            "<line x1=\"{pl}\" x2=\"{}\" y1=\"{yy:.1}\" y2=\"{yy:.1}\" class=\"grid\"/><text x=\"{}\" y=\"{:.1}\" class=\"axis\" text-anchor=\"end\">{v:.1}</text>",
+            w - pr,
+            pl - 6.0,
+            yy + 4.0
+        );
     }
     let mut base = vec![0.0f64; samples.len()];
     for (i, (name, f)) in layers.iter().enumerate() {
@@ -183,7 +192,10 @@ pub fn board_svg(t: &Twin) -> String {
         esc(&b.layout.color)
     );
     let trace = |svg: &mut String, x: f64, y: f64| {
-        let _ = write!(svg, r##"<path d="M{mx:.0},{my:.0} L{x:.0},{my:.0} L{x:.0},{y:.0}" fill="none" stroke="#c9a227" stroke-width="2" opacity="0.6"/>"##);
+        let _ = write!(
+            svg,
+            r##"<path d="M{mx:.0},{my:.0} L{x:.0},{my:.0} L{x:.0},{y:.0}" fill="none" stroke="#c9a227" stroke-width="2" opacity="0.6"/>"##
+        );
     };
     for l in &b.leds {
         trace(&mut svg, l.at[0] * s, l.at[1] * s);

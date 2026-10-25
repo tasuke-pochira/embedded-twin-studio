@@ -17,14 +17,21 @@ pub enum StopReason {
     /// Ran for the requested time.
     Budget,
     /// Hit a debugger breakpoint at `pc`.
-    Breakpoint { pc: u32 },
+    Breakpoint {
+        pc: u32,
+    },
     /// Executed a BKPT instruction.
-    Bkpt { pc: u32, imm: u8 },
+    Bkpt {
+        pc: u32,
+        imm: u8,
+    },
     /// Single step completed.
     Step,
     Lockup,
     /// Semihosting SYS_EXIT with exit code.
-    Exit { code: u32 },
+    Exit {
+        code: u32,
+    },
 }
 
 #[derive(Clone, Debug, Serialize)]
@@ -86,7 +93,12 @@ impl Machine {
         self.soc.flash.fill(0xFF);
         self.soc.load_image(&img)?;
         if !img.segments.iter().any(|s| s.addr == 0x0800_0000 || s.addr == 0) {
-            self.soc.trace.diag(0, Severity::Warning, "loader", "image has no segment at 0x08000000: no vector table where the core boots from");
+            self.soc.trace.diag(
+                0,
+                Severity::Warning,
+                "loader",
+                "image has no segment at 0x08000000: no vector table where the core boots from",
+            );
         }
         self.image = Some(img);
         self.exit_code = None;
@@ -124,7 +136,12 @@ impl Machine {
         if self.powered && v < self.bor_threshold_v {
             self.powered = false;
             let t = self.time_ps();
-            self.soc.trace.diag(t, Severity::Error, "PWR", format!("brown-out: VDD {v:.2} V below BOR {:.2} V, MCU held in reset", self.bor_threshold_v));
+            self.soc.trace.diag(
+                t,
+                Severity::Error,
+                "PWR",
+                format!("brown-out: VDD {v:.2} V below BOR {:.2} V, MCU held in reset", self.bor_threshold_v),
+            );
         } else if !self.powered && v >= self.bor_threshold_v + BOR_HYSTERESIS_V {
             self.powered = true;
             self.reset(ResetCause::Brownout);
@@ -261,7 +278,11 @@ impl Machine {
                     }
                 }
                 self.soc.update_irqs();
-                if self.soc.now >= budget || self.soc.schedule_dirty() || self.cpu.state != CpuState::Running || self.soc.reset_request.is_some() {
+                if self.soc.now >= budget
+                    || self.soc.schedule_dirty()
+                    || self.cpu.state != CpuState::Running
+                    || self.soc.reset_request.is_some()
+                {
                     break;
                 }
             }
@@ -364,13 +385,13 @@ impl Machine {
                 }
                 ret = 0;
             }
-            0x06 => ret = self.arg(arg, 2), // SYS_READ: nothing available (EOF)
-            0x09 => ret = 1,                 // SYS_ISTTY
-            0x0C => ret = 0,                 // SYS_FLEN
-            0x10 => ret = (self.time_ps() / 10_000_000_000) as u32, // SYS_CLOCK, centiseconds
+            0x06 => ret = self.arg(arg, 2),                            // SYS_READ: nothing available (EOF)
+            0x09 => ret = 1,                                           // SYS_ISTTY
+            0x0C => ret = 0,                                           // SYS_FLEN
+            0x10 => ret = (self.time_ps() / 10_000_000_000) as u32,    // SYS_CLOCK, centiseconds
             0x11 => ret = (self.time_ps() / 1_000_000_000_000) as u32, // SYS_TIME
-            0x13 => ret = 0,                 // SYS_ERRNO
-            0x15 => ret = u32::MAX,          // SYS_GET_CMDLINE unsupported
+            0x13 => ret = 0,                                           // SYS_ERRNO
+            0x15 => ret = u32::MAX,                                    // SYS_GET_CMDLINE unsupported
             0x16 => {
                 // SYS_HEAPINFO: heap = upper half of SRAM, stack top = end of SRAM.
                 let block = self.arg(arg, 0);
@@ -408,9 +429,7 @@ impl Machine {
         let mut a = addr & !1;
         for _ in 0..count {
             let Some((instr, len)) = Cpu::peek_instr(&mut self.soc, a) else { break };
-            let symbol = self.image.as_ref().and_then(|img| {
-                img.symbols.iter().find(|s| s.is_func && s.addr == a).map(|s| s.name.clone())
-            });
+            let symbol = self.image.as_ref().and_then(|img| img.symbols.iter().find(|s| s.is_func && s.addr == a).map(|s| s.name.clone()));
             out.push(DisasmLine { addr: a, len, text: instr.disasm(a), symbol, branch: instr.is_branch() });
             a += len as u32;
         }

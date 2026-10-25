@@ -117,11 +117,7 @@ impl I2c {
     pub fn scl_cycles(&self) -> u64 {
         let ccr = (self.ccr & 0xFFF) as u64;
         let ccr = if ccr == 0 { (self.pclk / 200_000).max(1) } else { ccr };
-        let pclk_cycles = if self.ccr & (1 << 15) != 0 {
-            if self.ccr & (1 << 14) != 0 { 25 * ccr } else { 3 * ccr }
-        } else {
-            2 * ccr
-        };
+        let pclk_cycles = if self.ccr & (1 << 15) != 0 { if self.ccr & (1 << 14) != 0 { 25 * ccr } else { 3 * ccr } } else { 2 * ccr };
         pclk_cycles * self.apb_div
     }
 
@@ -340,7 +336,11 @@ impl I2c {
                 if stop {
                     self.pending_stop = true;
                     // With ADDR still set the stop is issued after the pending byte.
-                    if self.op.is_none() && self.held_rx.is_none() && self.sr1 & SR1_ADDR == 0 && (!self.receiver || self.addressed || !self.in_transaction) {
+                    if self.op.is_none()
+                        && self.held_rx.is_none()
+                        && self.sr1 & SR1_ADDR == 0
+                        && (!self.receiver || self.addressed || !self.in_transaction)
+                    {
                         self.after_byte(now);
                     }
                 }

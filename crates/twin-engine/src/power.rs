@@ -11,8 +11,8 @@
 
 use serde::Serialize;
 use std::collections::BTreeMap;
-use twin_core::periph::rcc::BusId;
 use twin_core::Machine;
+use twin_core::periph::rcc::BusId;
 
 /// Run mode: mA = RUN_BASE + RUN_PER_MHZ * f.
 const RUN_BASE_MA: f64 = 0.6;
@@ -113,7 +113,17 @@ impl PowerModel {
         if !m.powered {
             // Held in reset below BOR: only the supervisor and board loads draw current.
             let board = quiescent_ma;
-            return self.integrate(PowerSample { t_ps: m.time_ps(), total_ma: board, power_mw: board * vdd, board_ma: board, hclk_mhz: f_mhz, ..Default::default() }, dt_s);
+            return self.integrate(
+                PowerSample {
+                    t_ps: m.time_ps(),
+                    total_ma: board,
+                    power_mw: board * vdd,
+                    board_ma: board,
+                    hclk_mhz: f_mhz,
+                    ..Default::default()
+                },
+                dt_s,
+            );
         }
 
         let (active, light, deep_frac) = if cycles == 0 {
@@ -192,7 +202,13 @@ impl PowerModel {
             let vdd_mw = |ma: f64| ma * s.power_mw / s.total_ma.max(1e-12);
             self.totals.elapsed_s += dt_s;
             self.totals.total_mj += s.power_mw * dt_s;
-            for (k, ma) in [("core", s.core_ma), ("peripherals", s.peripherals_ma), ("leds", s.leds_ma), ("devices", s.devices_ma), ("board", s.board_ma)] {
+            for (k, ma) in [
+                ("core", s.core_ma),
+                ("peripherals", s.peripherals_ma),
+                ("leds", s.leds_ma),
+                ("devices", s.devices_ma),
+                ("board", s.board_ma),
+            ] {
                 *self.totals.by_domain_mj.entry(k.into()).or_default() += vdd_mw(ma) * dt_s;
             }
             self.totals.peak_ma = self.totals.peak_ma.max(s.total_ma);

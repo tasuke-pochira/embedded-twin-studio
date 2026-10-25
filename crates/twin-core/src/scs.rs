@@ -272,11 +272,7 @@ impl Scs {
 
     /// Whether an exception participates in arbitration (enabled for IRQs).
     fn can_pend_fire(&self, exc: usize) -> bool {
-        if exc >= 16 {
-            self.enabled & (1u128 << exc) != 0
-        } else {
-            true
-        }
+        if exc >= 16 { self.enabled & (1u128 << exc) != 0 } else { true }
     }
 
     /// Highest-priority pending exception that is enabled.
@@ -326,11 +322,7 @@ impl Scs {
     }
 
     fn cyccnt(&self, now: u64) -> u32 {
-        if self.dwt_ctrl & 1 != 0 {
-            self.cyccnt_base.wrapping_add((now - self.cyccnt_sync) as u32)
-        } else {
-            self.cyccnt_base
-        }
+        if self.dwt_ctrl & 1 != 0 { self.cyccnt_base.wrapping_add((now - self.cyccnt_sync) as u32) } else { self.cyccnt_base }
     }
 
     // ---- MMIO ----
@@ -401,7 +393,7 @@ impl Scs {
             let base = if addr >= 0xE000_ED18 { 4 + (addr - 0xE000_ED18) as usize } else { 16 + (addr - 0xE000_E400) as usize };
             for i in 0..size as usize {
                 let exc = base + i;
-                if exc < NUM_EXC && exc >= 4 {
+                if (4..NUM_EXC).contains(&exc) {
                     self.prio[exc] = ((value >> (8 * i)) as u8) & PRIO_MASK;
                 }
             }

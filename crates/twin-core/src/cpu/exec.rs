@@ -492,9 +492,9 @@ impl Cpu {
                 let mut addr = start;
                 if load {
                     let mut values = [0u32; 16];
-                    for r in 0..16 {
+                    for (r, value) in values.iter_mut().enumerate() {
                         if list & (1 << r) != 0 {
-                            values[r] = self.mem_read(bus, addr, MemSize::Word)?;
+                            *value = self.mem_read(bus, addr, MemSize::Word)?;
                             addr = addr.wrapping_add(4);
                         }
                     }

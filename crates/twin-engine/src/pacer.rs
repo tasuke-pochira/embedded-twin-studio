@@ -62,7 +62,7 @@ mod tests {
         p.max_slice_ps = 10_000_000_000; // 10 ms
         std::thread::sleep(Duration::from_millis(5));
         let s = p.plan();
-        assert!(s >= 4_000_000_000 && s <= 10_000_000_000, "{s}");
+        assert!((4_000_000_000..=10_000_000_000).contains(&s), "{s}");
         std::thread::sleep(Duration::from_millis(80));
         let total: u64 = (0..8).map(|_| p.plan()).sum();
         assert!(total <= 50_000_000_000, "debt is capped: {total}");

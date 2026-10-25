@@ -208,7 +208,7 @@ impl Timer {
         if !self.enabled() {
             return self.cnt0;
         }
-        let ticks = (now.saturating_sub(self.sync) / self.tick()) as u64;
+        let ticks = now.saturating_sub(self.sync) / self.tick();
         let period = self.arr_active as u64 + 1;
         if self.down() {
             (self.cnt0 as i64 - (ticks % period) as i64).rem_euclid(period as i64) as u32

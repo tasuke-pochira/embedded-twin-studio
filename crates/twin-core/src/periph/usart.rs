@@ -115,11 +115,7 @@ impl Usart {
 
     /// Bit time in PCLK cycles.
     pub fn bit_pclk(&self) -> u64 {
-        if self.cr1 & CR1_OVER8 != 0 {
-            ((self.brr >> 4) as u64) * 8 + (self.brr & 7) as u64
-        } else {
-            self.brr as u64 & 0xFFFF
-        }
+        if self.cr1 & CR1_OVER8 != 0 { ((self.brr >> 4) as u64) * 8 + (self.brr & 7) as u64 } else { self.brr as u64 & 0xFFFF }
     }
 
     pub fn baud(&self, pclk: u64) -> f64 {
@@ -160,8 +156,7 @@ impl Usart {
     }
 
     pub fn advance(&mut self, now: u64, tx: &mut Vec<TxDone>, rx: &mut Vec<RxDone>) {
-        loop {
-            let Some(t) = self.next_event() else { break };
+        while let Some(t) = self.next_event() {
             if t > now {
                 break;
             }
@@ -276,11 +271,13 @@ impl Usart {
             0x0C => {
                 let was_te = self.tx_enabled();
                 self.cr1 = v & 0xBFFF;
-                if !was_te && self.tx_enabled() && self.shift.is_none() {
-                    if let Some(data) = self.tdr.take() {
-                        self.shift = Some((data, now + self.frame_cycles()));
-                        self.sr |= SR_TXE;
-                    }
+                if !was_te
+                    && self.tx_enabled()
+                    && self.shift.is_none()
+                    && let Some(data) = self.tdr.take()
+                {
+                    self.shift = Some((data, now + self.frame_cycles()));
+                    self.sr |= SR_TXE;
                 }
             }
             0x10 => self.cr2 = v & 0x7F7F,
@@ -350,7 +347,7 @@ mod tests {
     fn rx_overrun() {
         let mut u = usart_115200_at_42mhz();
         u.ext_frame_cycles = 1000;
-        u.inject_rx(0, [b'x', b'y'].map(|b| RxByte { data: b as u16, framing_error: false }));
+        u.inject_rx(0, (*b"xy").map(|b| RxByte { data: b as u16, framing_error: false }));
         let (mut tx, mut rx) = (vec![], vec![]);
         u.advance(2000, &mut tx, &mut rx);
         assert_eq!(rx.len(), 2);

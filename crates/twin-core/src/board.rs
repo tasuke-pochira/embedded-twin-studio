@@ -253,7 +253,12 @@ pub struct ThermalCfg {
 
 impl Default for ThermalCfg {
     fn default() -> Self {
-        ThermalCfg { rth_ja: default_rth(), cth_j_per_c: default_cth(), board_coupling: default_coupling(), board_tau_s: default_board_tau() }
+        ThermalCfg {
+            rth_ja: default_rth(),
+            cth_j_per_c: default_cth(),
+            board_coupling: default_coupling(),
+            board_tau_s: default_board_tau(),
+        }
     }
 }
 
@@ -372,7 +377,11 @@ impl BoardConfig {
                 .iter()
                 .map(|b| Button { id: b.id.clone(), label: b.label.clone(), pin: p(&b.pin), active_high: b.active_high, pressed: false })
                 .collect(),
-            pots: self.pots.iter().map(|x| Pot { id: x.id.clone(), label: x.label.clone(), pin: p(&x.pin), volts: x.initial_volts }).collect(),
+            pots: self
+                .pots
+                .iter()
+                .map(|x| Pot { id: x.id.clone(), label: x.label.clone(), pin: p(&x.pin), volts: x.initial_volts })
+                .collect(),
             consoles: self
                 .consoles
                 .iter()
