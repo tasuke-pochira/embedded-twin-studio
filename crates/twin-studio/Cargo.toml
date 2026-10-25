@@ -1,7 +1,10 @@
 [package]
 name = "twin-studio"
-version = "0.1.0"
-edition = "2024"
+description = "Embedded Digital Twin Studio server and CLI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 anyhow = "1.0.104"

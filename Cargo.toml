@@ -7,13 +7,6 @@ version = "0.1.0"
 edition = "2024"
 license = "Apache-2.0"
 rust-version = "1.85"
-repository = "https://github.com/bharathraj/embedded-twin-studio"
-
-[workspace.dependencies]
-twin-core = { path = "crates/twin-core" }
-twin-engine = { path = "crates/twin-engine" }
-twin-proto = { path = "crates/twin-proto" }
-twin-gdb = { path = "crates/twin-gdb" }
 
 [profile.release]
 lto = "thin"

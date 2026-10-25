@@ -1,7 +1,10 @@
 [package]
 name = "twin-core"
-version = "0.1.0"
-edition = "2024"
+description = "Cycle-approximate STM32F407 (Cortex-M4) emulation: CPU, SoC peripherals and board devices"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive"] }

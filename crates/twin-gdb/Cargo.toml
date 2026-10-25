@@ -1,7 +1,10 @@
 [package]
 name = "twin-gdb"
-version = "0.1.0"
-edition = "2024"
+description = "GDB remote serial protocol server/client and QEMU launcher for the twin"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 twin-core = { version = "0.1.0", path = "../twin-core" }
