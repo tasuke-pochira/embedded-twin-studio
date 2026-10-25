@@ -1,0 +1,43 @@
+# Rust
+/target/
+**/*.rs.bk
+*.pdb
+
+# Node / web
+node_modules/
+/web/dist/
+/web/.vite/
+/web/coverage/
+/web/test-results/
+/web/playwright-report/
+npm-debug.log*
+
+# Firmware build output
+/firmware/build/
+*.o
+*.d
+*.map
+
+# Twin run artefacts (snapshots, reports, uploaded firmware)
+/out/
+/runs/
+/data/uploads/
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.venv/
+
+# Editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Environment / secrets
+.env
+.env.*
+!.env.example

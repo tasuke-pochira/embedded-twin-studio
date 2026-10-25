@@ -1,0 +1,109 @@
+# TwinBoard-F407: reference board for the Embedded Digital Twin Studio.
+# Pin-compatible with the STM32F4-Discovery where it matters (LEDs on
+# PD12..PD15 / TIM4 CH1..CH4, user button on PA0, LIS3DSH on SPI1 with CS on
+# PE3), plus a TMP102 temperature sensor on I2C1, a potentiometer on ADC1_IN1
+# and a USART2 virtual COM port.
+
+[board]
+name = "TwinBoard-F407"
+mcu = "STM32F407VG"
+description = "STM32F407VG, 8 MHz HSE, 4 PWM LEDs, user button, LIS3DSH, TMP102, potentiometer, USART2 VCP"
+hse_hz = 8_000_000
+vdd = 3.3
+lsi_hz = 32_000
+bor_threshold_v = 2.1
+
+[layout]
+width_mm = 100.0
+height_mm = 64.0
+mcu_at = [50.0, 32.0]
+mcu_size_mm = 14.0
+color = "#0f5132"
+
+[[leds]]
+id = "LD4"
+label = "green"
+color = "#22c55e"
+pin = "PD12"
+resistor_ohm = 680.0
+vf = 2.1
+at = [70.0, 48.0]
+
+[[leds]]
+id = "LD3"
+label = "orange"
+color = "#f97316"
+pin = "PD13"
+resistor_ohm = 680.0
+vf = 2.0
+at = [78.0, 40.0]
+
+[[leds]]
+id = "LD5"
+label = "red"
+color = "#ef4444"
+pin = "PD14"
+resistor_ohm = 680.0
+vf = 1.9
+at = [86.0, 48.0]
+
+[[leds]]
+id = "LD6"
+label = "blue"
+color = "#3b82f6"
+pin = "PD15"
+resistor_ohm = 680.0
+vf = 2.9
+at = [78.0, 56.0]
+
+[[buttons]]
+id = "B1"
+label = "USER"
+pin = "PA0"
+active_high = true
+pull = "down"
+at = [18.0, 50.0]
+
+[[pots]]
+id = "RV1"
+label = "TRIM"
+pin = "PA1"
+initial_volts = 1.65
+at = [18.0, 30.0]
+
+[[consoles]]
+id = "VCP"
+usart = 2
+baud = 115_200
+tx = "PA2"
+rx = "PA3"
+at = [10.0, 12.0]
+
+[[spi_devices]]
+id = "U3"
+kind = "lis3dsh"
+spi = 1
+cs = "PE3"
+sck = "PA5"
+miso = "PA6"
+mosi = "PA7"
+at = [50.0, 12.0]
+
+[[i2c_devices]]
+id = "U4"
+kind = "tmp102"
+i2c = 1
+address = 0x48
+scl = "PB6"
+sda = "PB9"
+at = [80.0, 14.0]
+
+[power]
+quiescent_ma = 0.08
+battery_mah = 2000.0
+
+[thermal]
+rth_ja = 43.0
+cth_j_per_c = 0.15
+board_coupling = 0.35
+board_tau_s = 20.0
