@@ -9,10 +9,25 @@ Hand-off log between sessions. Newest entry on top.
 | feat(core): Cortex-M4 core, STM32F407 SoC, devices, firmware | done |
 | feat(engine): power/thermal/environment, faults, scenarios, snapshots | done |
 | feat(comm): wire format, GDB RSP server + QEMU client, WebSocket server | done |
-| feat(ui): Studio web app | pending |
+| feat(ui): Studio web app | done |
 | docs/ci: runbooks, architecture, CI, Docker | pending |
 
 ## Log
+
+### 2026-10-25 — ui
+- web/: Vite + TypeScript + Three.js (lazy-loaded), no framework. Header run
+  controls/status; PCB SVG (PWM glow, press/hold button, draggable pot, bus
+  activity traces, die heat tint) and 3D board; logic analyser (per-pixel
+  bucketing, UART/SPI/I2C decode overlays, IRQ + supply lanes); console,
+  bus monitor (assembled SPI/I2C/UART transactions), diagnostics; registers
+  with field meanings/edit; CPU + NVIC + disassembly/breakpoints; power KPIs,
+  stacked chart, consumer breakdown; environment, 12 fault templates,
+  scenario runner. Dark/light themes, responsive to 390 px.
+- Tests: vitest decodes Rust golden frames; Playwright e2e (npm run e2e)
+  boots the release server and checks streaming, console round-trip, fault
+  injection, scenarios and phone overflow.
+- Session: telemetry `realtime` is now the effective sim/wall ratio.
+- Resume at: docs, CI workflows, Dockerfile/devcontainer, Makefile/setup.sh.
 
 ### 2026-10-25 — comm
 - twin-proto: TWF1 binary frames (telemetry, edges, bus events, console,

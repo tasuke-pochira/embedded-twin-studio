@@ -149,7 +149,10 @@ struct Session {
     gdb_stop: Option<StopEvent>,
     last_frame: Instant,
     mips: f64,
+    /// Effective simulated-seconds per wall-second over the last window.
+    effective: f64,
     last_instr: u64,
+    last_sim_ps: u64,
     last_mips_at: Instant,
     dirty: bool,
 }
@@ -165,6 +168,8 @@ pub fn spawn(twin: Twin, speed: f64, start_running: bool) -> SimHandle {
             let running = start_running && twin.firmware_name.is_some();
             let mut s = Session {
                 last_instr: twin.machine.cpu.instr_count,
+                last_sim_ps: twin.time_ps(),
+                effective: 0.0,
                 twin,
                 running,
                 halted: None,
@@ -268,7 +273,11 @@ impl Session {
             let instr = self.twin.machine.cpu.instr_count;
             let rate = instr.saturating_sub(self.last_instr) as f64 / elapsed / 1e6;
             self.mips = if self.running { rate } else { 0.0 };
+            let sim = self.twin.time_ps();
+            let eff = sim.saturating_sub(self.last_sim_ps) as f64 / 1e12 / elapsed;
+            self.effective = if self.running { eff } else { 0.0 };
             self.last_instr = instr;
+            self.last_sim_ps = sim;
             self.last_mips_at = Instant::now();
         }
         let frames = frames::drain(&mut self.twin, &mut self.enc, &mut self.sent_faults, listeners);
@@ -277,7 +286,7 @@ impl Session {
                 run_state: self.run_state() as u8,
                 gdb_attached: self.gdb_attached,
                 speed: self.pacer.speed as f32,
-                realtime: if self.running { self.pacer.achieved as f32 } else { 0.0 },
+                realtime: self.effective as f32,
                 mips: self.mips as f32,
             };
             let t = frames::telemetry(&mut self.twin, &view);
