@@ -10,9 +10,21 @@ Hand-off log between sessions. Newest entry on top.
 | feat(engine): power/thermal/environment, faults, scenarios, snapshots | done |
 | feat(comm): wire format, GDB RSP server + QEMU client, WebSocket server | done |
 | feat(ui): Studio web app | done |
-| docs/ci: runbooks, architecture, CI, Docker | pending |
+| docs/ci: runbooks, architecture, CI, Docker | done |
 
 ## Log
+
+### 2026-10-25 — production readiness
+- Makefile, setup.sh (one command: ./setup.sh --run), check-deps, Dockerfile
+  (verified: image builds, in-container test gate passes incl. lockstep on
+  QEMU 7.2 + GCC 12, container serves UI/API, non-root, healthcheck),
+  devcontainer, CI (rust/msrv/web/e2e/scenarios/docker), twin-snapshot PR
+  workflow (verified locally: dropping the idle WFI shows +156% current).
+- Docs: README, architecture, modeling (fidelity/limits), wire protocol,
+  runbook, 4 ADRs, CLAUDE.md.
+- Status: all milestones done. Ideas for next steps: FPU (VFPv4) emulation,
+  DMA, input capture/encoder timers, KiCad netlist import for boards, more
+  MCU families, authenticated multi-user sessions.
 
 ### 2026-10-25 — ui
 - web/: Vite + TypeScript + Three.js (lazy-loaded), no framework. Header run
