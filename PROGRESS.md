@@ -8,11 +8,24 @@ Hand-off log between sessions. Newest entry on top.
 |-----------|-------|
 | feat(core): Cortex-M4 core, STM32F407 SoC, devices, firmware | done |
 | feat(engine): power/thermal/environment, faults, scenarios, snapshots | done |
-| feat(comm): wire format, GDB RSP server + QEMU client, WebSocket server | pending |
+| feat(comm): wire format, GDB RSP server + QEMU client, WebSocket server | done |
 | feat(ui): Studio web app | pending |
 | docs/ci: runbooks, architecture, CI, Docker | pending |
 
 ## Log
+
+### 2026-10-25 — comm
+- twin-proto: TWF1 binary frames (telemetry, edges, bus events, console,
+  power, JSON log), 4-byte aligned, golden fixtures in tests/fixtures shared
+  with the web decoder (regenerate: UPDATE_FIXTURES=1 cargo test -p twin-proto).
+- twin-gdb: RSP codec, GDB stub (target.xml m-profile + m-system, Z0/Z1,
+  vCont, qRcmd, no-ack), RSP client, QEMU launcher, MachineTarget.
+  Lockstep vs QEMU: 99,871 cputest instructions identical.
+- twin-studio: session thread + Pacer, broadcast fan-out, axum REST/WS,
+  simulated link impairment per client, GDB bridge on the live session,
+  QEMU backend, CLI (serve/run/scenario/diff/disasm/gdb/qemu-inspect/info),
+  Prometheus /metrics, JUnit output. e2e test drives the real binary.
+- Resume at: web UI (web/).
 
 ### 2026-10-25 — engine
 - twin-engine: Environment (tilt/vibration/noise/VDD/pots), DS8626-anchored

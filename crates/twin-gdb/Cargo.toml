@@ -1,0 +1,7 @@
+[package]
+name = "twin-gdb"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+twin-core = { version = "0.1.0", path = "../twin-core" }

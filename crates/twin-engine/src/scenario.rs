@@ -61,21 +61,37 @@ pub enum Expectation {
         #[serde(default = "one")]
         count_at_least: usize,
     },
-    UartNotContains { text: String },
+    UartNotContains {
+        text: String,
+    },
     ResetCount {
         #[serde(default)]
         min: Option<usize>,
         #[serde(default)]
         max: Option<usize>,
     },
-    ResetCause { cause: String },
+    ResetCause {
+        cause: String,
+    },
     NoLockup,
-    MaxAvgCurrentMa { value: f64 },
-    MaxJunctionC { value: f64 },
+    MaxAvgCurrentMa {
+        value: f64,
+    },
+    MaxJunctionC {
+        value: f64,
+    },
     NoErrorDiagnostics,
-    DiagnosticContains { text: String },
-    LedDuty { led: String, min: f64, max: f64 },
-    CpuState { state: String },
+    DiagnosticContains {
+        text: String,
+    },
+    LedDuty {
+        led: String,
+        min: f64,
+        max: f64,
+    },
+    CpuState {
+        state: String,
+    },
 }
 
 fn one() -> usize {
@@ -140,17 +156,21 @@ impl Scenario {
         let total = (self.duration_ms * PS_PER_MS as f64) as u64;
         // Debug stops (BKPT, semihosting exit) end the run early.
         let _ = twin.advance(total);
-        let wall = start.elapsed().as_secs_f64();
-        let assertions = self.expect.iter().map(|e| evaluate(e, &mut twin)).collect::<Vec<_>>();
-        let snapshot = TwinSnapshot::capture(&mut twin);
-        Ok(ScenarioReport {
+        Ok(self.report(&mut twin, start.elapsed().as_secs_f64()))
+    }
+
+    /// Evaluate the expectations against a twin that has already been run.
+    pub fn report(&self, twin: &mut Twin, wall_s: f64) -> ScenarioReport {
+        let assertions = self.expect.iter().map(|e| evaluate(e, twin)).collect::<Vec<_>>();
+        let snapshot = TwinSnapshot::capture(twin);
+        ScenarioReport {
             name: self.name.clone(),
             passed: assertions.iter().all(|a| a.passed),
-            wall_ms: wall * 1000.0,
-            realtime_factor: (twin.time_ps() as f64 / 1e12) / wall.max(1e-9),
+            wall_ms: wall_s * 1000.0,
+            realtime_factor: (twin.time_ps() as f64 / 1e12) / wall_s.max(1e-9),
             assertions,
             snapshot,
-        })
+        }
     }
 }
 
