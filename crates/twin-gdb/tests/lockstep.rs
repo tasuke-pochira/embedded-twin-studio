@@ -25,24 +25,23 @@ fn cputest_lockstep_against_qemu() {
     let mut m = Machine::new(&BoardConfig::default_board(), 1);
     m.load(img).unwrap();
 
-    let first = q.read_registers().unwrap();
-    assert_eq!(first.len(), 17, "QEMU g-packet layout changed");
+    let (_, first_xpsr) = q.read_core_registers().unwrap();
     // Reset flags are architecturally UNKNOWN: adopt QEMU's.
-    m.cpu.set_apsr_nzcvq(first[16]);
+    m.cpu.set_apsr_nzcvq(first_xpsr);
 
     let mut steps = 0u64;
     loop {
-        let qr = q.read_registers().unwrap();
+        let (qr, qxpsr) = q.read_core_registers().unwrap();
         let tr = m.cpu.regs();
         let mismatch = (0..16)
             .find(|&i| qr[i] != tr.r[i])
             .map(|i| format!("r{i}"))
-            .or_else(|| ((qr[16] & FLAG_MASK) != (tr.xpsr & FLAG_MASK)).then(|| "flags".to_string()));
+            .or_else(|| ((qxpsr & FLAG_MASK) != (tr.xpsr & FLAG_MASK)).then(|| "flags".to_string()));
         if let Some(what) = mismatch {
             let pc = tr.r[15];
             let text = Cpu::peek_instr(&mut m.soc, pc).map(|(i, _)| i.disasm(pc)).unwrap_or_default();
             panic!(
-                "divergence in {what} after {steps} steps\n  twin pc=0x{pc:08x} next: {text}\n  qemu: {qr:08x?}\n  twin: {:08x?} xpsr={:08x}",
+                "divergence in {what} after {steps} steps\n  twin pc=0x{pc:08x} next: {text}\n  qemu: {qr:08x?} xpsr={qxpsr:08x}\n  twin: {:08x?} xpsr={:08x}",
                 tr.r, tr.xpsr
             );
         }

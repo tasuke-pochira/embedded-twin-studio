@@ -96,6 +96,24 @@ impl RspClient {
         Ok((0..r.len() / 8).filter_map(|i| parse_hex_u32_le(&r[8 * i..8 * i + 8])).collect())
     }
 
+    /// r0..r15 and xPSR, independent of the stub's `g` layout: modern
+    /// M-profile stubs send 17 words, older QEMU (≤ 7.x) appends the legacy
+    /// FPA block (8×96-bit f0–f7, FPS) before CPSR for 42 words.
+    pub fn read_core_registers(&mut self) -> io::Result<([u32; 16], u32)> {
+        let g = self.read_registers()?;
+        if g.len() < 16 {
+            return Err(proto_err(format!("g packet too short ({} words)", g.len())));
+        }
+        let mut core = [0u32; 16];
+        core.copy_from_slice(&g[..16]);
+        let xpsr = match g.len() {
+            17.. if g.len() < 42 => g[16],
+            42.. => g[41],
+            _ => self.read_register(25)?,
+        };
+        Ok((core, xpsr))
+    }
+
     pub fn read_register(&mut self, n: usize) -> io::Result<u32> {
         let r = self.request(&format!("p{n:x}"))?;
         parse_hex_u32_le(r.get(..8).unwrap_or("")).ok_or_else(|| proto_err(format!("p{n:x} → {r}")))

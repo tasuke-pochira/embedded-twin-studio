@@ -3,7 +3,7 @@ name = "twin-gdb"
 description = "GDB remote serial protocol server/client and QEMU launcher for the twin"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+publish.workspace = true
 rust-version.workspace = true
 
 [dependencies]

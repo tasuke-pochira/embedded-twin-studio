@@ -201,8 +201,9 @@ impl QemuSession {
 
     /// QEMU is halted between run slices, so registers can be read directly.
     fn refresh_regs(&mut self) {
-        if let Some(Ok(r)) = self.client.as_mut().map(|c| c.read_registers()) {
-            self.regs = r;
+        if let Some(Ok((core, xpsr))) = self.client.as_mut().map(|c| c.read_core_registers()) {
+            self.regs = core.to_vec();
+            self.regs.push(xpsr);
         }
     }
 
