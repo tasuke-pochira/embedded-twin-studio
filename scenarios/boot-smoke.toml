@@ -1,0 +1,36 @@
+name = "boot-smoke"
+description = "Cold boot: banner, sensors alive, telemetry flowing, LEDs animating, no errors."
+firmware = "../firmware/build/demo.elf"
+duration_ms = 1500
+seed = 1
+
+[[expect]]
+type = "uart_contains"
+text = "TwinBoard-F407 demo v1.0.0 reset=power-on"
+
+[[expect]]
+type = "uart_contains"
+text = "lis3dsh: ok"
+
+[[expect]]
+type = "uart_contains"
+text = "T="
+count_at_least = 2
+
+[[expect]]
+type = "uart_not_contains"
+text = "ERR"
+
+[[expect]]
+type = "no_lockup"
+
+[[expect]]
+type = "no_error_diagnostics"
+
+[[expect]]
+type = "reset_count"
+max = 0
+
+[[expect]]
+type = "max_avg_current_ma"
+value = 60.0

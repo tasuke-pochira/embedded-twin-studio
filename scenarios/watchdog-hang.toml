@@ -1,0 +1,17 @@
+name = "watchdog-hang"
+description = "Firmware hangs with interrupts off; the IWDG (~512 ms) must reset it."
+firmware = "../firmware/build/demo.elf"
+duration_ms = 1600
+seed = 3
+
+[[stimulus]]
+at_ms = 400
+action = { type = "uart_send", text = "h" }
+
+[[expect]]
+type = "reset_cause"
+cause = "iwdg"
+
+[[expect]]
+type = "uart_contains"
+text = "reset=iwdg"

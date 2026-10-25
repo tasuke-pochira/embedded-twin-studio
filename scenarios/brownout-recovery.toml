@@ -1,0 +1,23 @@
+name = "brownout-recovery"
+description = "A 20 ms supply dip to 1.6 V must trigger a brown-out reset and a clean reboot."
+firmware = "../firmware/build/demo.elf"
+duration_ms = 1500
+seed = 2
+
+[[fault]]
+at_ms = 500
+duration_ms = 20
+kind = { type = "brownout", vdd = 1.6 }
+
+[[expect]]
+type = "reset_cause"
+cause = "brownout"
+
+[[expect]]
+type = "uart_contains"
+text = "reset=brownout"
+
+[[expect]]
+type = "uart_contains"
+text = "ready."
+count_at_least = 2

@@ -1,0 +1,10 @@
+[package]
+name = "twin-engine"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+toml = "1.1.8"
+twin-core = { version = "0.1.0", path = "../twin-core" }

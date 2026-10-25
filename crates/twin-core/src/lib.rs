@@ -13,6 +13,7 @@ pub mod devices;
 pub mod elf;
 pub mod machine;
 pub mod periph;
+pub mod regmap;
 pub mod rng;
 pub mod scs;
 pub mod soc;

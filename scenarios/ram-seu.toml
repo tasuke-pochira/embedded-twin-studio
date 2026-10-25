@@ -1,0 +1,22 @@
+name = "ram-seu"
+description = "Single-event upset in the CRC-protected config block must be detected and repaired."
+firmware = "../firmware/build/demo.elf"
+duration_ms = 2000
+seed = 5
+
+# Flip bit 3 of g_cfg.mode (offset 4); the firmware checks the block's CRC
+# every second and restores defaults on mismatch.
+[[fault]]
+at_ms = 700
+kind = { type = "bit_flip", target = "symbol", name = "g_cfg", offset = 4, bit = 3 }
+
+[[expect]]
+type = "uart_contains"
+text = "config CRC mismatch"
+
+[[expect]]
+type = "no_lockup"
+
+[[expect]]
+type = "reset_count"
+max = 0

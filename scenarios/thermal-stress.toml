@@ -1,0 +1,19 @@
+name = "thermal-stress"
+description = "Hot enclosure (70 °C ambient): sensor readings track, junction stays in spec."
+firmware = "../firmware/build/demo.elf"
+duration_ms = 1500
+seed = 7
+
+[environment]
+ambient_c = 70.0
+
+[[expect]]
+type = "uart_contains"
+text = "tmp102=70"
+
+[[expect]]
+type = "max_junction_c"
+value = 85.0
+
+[[expect]]
+type = "no_error_diagnostics"
