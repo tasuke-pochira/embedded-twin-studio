@@ -138,3 +138,7 @@ firmware/            demo + cputest firmware (arm-none-eabi-gcc)
 boards/              board descriptions (TOML)
 scenarios/           deterministic CI scenarios (TOML)
 ```
+
+## Licence
+
+MIT, see `LICENSE`.
